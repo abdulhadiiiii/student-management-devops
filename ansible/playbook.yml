@@ -1,0 +1,48 @@
+---
+- name: Configure the Student Management System environment
+  hosts: app_servers
+  gather_facts: true
+  vars:
+    app_dir: "{{ ansible_env.HOME }}/{{ app_name }}-env"
+    venv_dir: "{{ app_dir }}/venv"
+    requirements_file: "{{ playbook_dir }}/../requirements.txt"
+
+  tasks:
+    - name: Install system dependencies
+      become: true
+      ansible.builtin.apt:
+        name:
+          - python3-pip
+          - python3-venv
+          - git
+          - curl
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Configure application environment file
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: "{{ app_dir }}/.env"
+        mode: "0640"
+
+    - name: Install Python dependencies in a virtual environment
+      ansible.builtin.pip:
+        requirements: "{{ requirements_file }}"
+        virtualenv: "{{ venv_dir }}"
+        virtualenv_command: python3 -m venv
+
+    - name: Verify Flask is importable
+      ansible.builtin.command: "{{ venv_dir }}/bin/python -c 'import flask; print(flask.__version__)'"
+      register: flask_check
+      changed_when: false
+
+    - name: Show Flask version
+      ansible.builtin.debug:
+        msg: "Flask {{ flask_check.stdout }} installed in {{ venv_dir }}"

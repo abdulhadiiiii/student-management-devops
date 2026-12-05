@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars to override defaults
+network_name   = "sms-tf-network"
+container_name = "sms-tf-web"
+external_port  = 8081
