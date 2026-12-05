@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-student}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-student123}
+      POSTGRES_DB: ${POSTGRES_DB:-studentdb}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-student} -d ${POSTGRES_DB:-studentdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - sms-net
+
+  web:
+    build: .
+    image: student-management:${APP_VERSION:-1.0.0}
+    container_name: sms-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-student}:${POSTGRES_PASSWORD:-student123}@db:5432/${POSTGRES_DB:-studentdb}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+    ports:
+      - "8080:5000"   # host:container port mapping
+    networks:
+      - sms-net
+
+volumes:
+  pgdata:
+
+networks:
+  sms-net:
