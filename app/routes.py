@@ -34,6 +34,7 @@ def index():
     students = query.order_by(Student.id).all()
     return render_template("index.html", students=students)
 
+
 @bp.route("/add", methods=["POST"])
 def add_student():
     """Add a student."""
