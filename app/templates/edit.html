@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Edit Student #{{ student.id }}</h2>
+  <form method="post" class="grid">
+    <input name="name" value="{{ student.name }}" required>
+    <input name="email" type="email" value="{{ student.email }}" required>
+    <input name="department" value="{{ student.department }}" required>
+    <input name="semester" type="number" min="1" max="8" value="{{ student.semester }}" required>
+    <button type="submit">Save changes</button>
+    <a class="btn secondary" href="{{ url_for('main.index') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}
