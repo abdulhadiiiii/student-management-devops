@@ -27,9 +27,12 @@ def _read_form():
 @bp.route("/")
 def index():
     """View all students."""
-    students = Student.query.order_by(Student.id).all()
+    q = request.args.get("q", "").strip()
+    query = Student.query
+    if q:
+        query = query.filter(Student.name.ilike(f"%{q}%"))
+    students = query.order_by(Student.id).all()
     return render_template("index.html", students=students)
-
 
 @bp.route("/add", methods=["POST"])
 def add_student():
